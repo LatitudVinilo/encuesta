@@ -23,7 +23,6 @@ section.tab{display:none}section.tab.on{display:block}
 padding:16px 18px;margin:0 0 16px}
 .card.tight{padding:12px 14px}
 .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .bloque{background:var(--crema);border:1px solid #ecd9b6;border-radius:var(--radio);
 padding:10px 14px;margin:20px 0 12px;font:600 15px/1.3 Georgia,serif;color:var(--azul)}
 .q{border-bottom:1px dashed var(--linea);padding:14px 0}
@@ -152,7 +151,7 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
   }
   function guardar() {
     guardarSoloLocal();
-    var ultima = fichas[fichas.length - 1];
+    var ultima = fichas.at(-1);
     if (ultima) {
       var payload = {
         access_key: "4534df2b-8d16-4c86-9449-fd0e174c75d0",
@@ -238,8 +237,7 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
     var headers = ["T01 Codigo","T02 Ubicacion","T06 Contacto","T07 Via","T08 Duracion_s","V01 Edad","V02 Frecuencia","V03 Soportes","V04 Estilos","V05 Compra_fisica","V06 Ticket","V07 Conciertos","V08 Artistas","V09 Chilenos","V10 Concierto","V11 Album","V12 Valor_fisico","V13 Barreras","V14 Servicios","V15 Recambio","V16 Club"];
     function cel(x) {
       x = x == null ? "" : String(x);
-      return /[",
-;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+      return /[",\n;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
     }
     var lines = [headers.map(cel).join(",")];
     fichas.forEach(function(r) {
@@ -254,13 +252,10 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
       ];
       lines.push(row.map(cel).join(","));
     });
-    return "﻿" + lines.join("
-");
+    return "\uFEFF" + lines.join("\r\n");
   }
   function importarDesdeTextoCorreo(texto) {
-    var lineas = texto.split(/
-?
-/).map(function(l) { return l.trim(); });
+    var lineas = texto.split(/\r?\n/).map(function(l) { return l.trim(); });
     var mapa = {};
     var clavesValidas = ["T01","T02","T06","T07","T08","dia","envio","consent","rechazo"].concat(QI);
     for (var i = 0; i < lineas.length; i++) {
@@ -316,8 +311,10 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
     if (tipo === "select") {
       inner = '<select data-k="' + esc(k) + '">' +
         ops.map(function(o) {
-          var sel = cur[k] === o[0] ? " selected" : "";
-          return '<option value="' + esc(o[0]) + '"' + sel + '>' + esc(o[1]) + "</option>";
+          var val = Array.isArray(o) ? o.at(0) : o;
+          var txt = Array.isArray(o) ? o.at(1) : o;
+          var sel = cur[k] === val ? " selected" : "";
+          return '<option value="' + esc(val) + '"' + sel + '>' + esc(txt) + "</option>";
         }).join("") + "</select>";
     } else {
       inner = '<input type="text" data-k="' + esc(k) + '" value="' + esc(cur[k] || "") + '" placeholder="' + esc(ph || "") + '">';
@@ -349,7 +346,7 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
       })) +
       '<div class="solo-admin">' + campo("T06", "Contacto / WhatsApp (opcional)", "text", null, "+56 9...") + "</div>" +
       "</div></div>");
-    [1, 2, 3].forEach(function(nb) {
+    Array.of(1, 2, 3).forEach(function(nb) {
       h.push('<div class="bloque">' + esc(D.bloques[nb]) + "</div>");
       D.preguntas.filter(function(b) { return b.bloque === nb; }).forEach(function(b) {
         h.push(qHTML(b));
@@ -413,8 +410,8 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
     setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
   }
   function renderFichas() {
-    var baseUrl = window.location.href.split("?")[0].split("#")[0];
-    var linkEncuesta = (baseUrl && baseUrl.indexOf("http") === 0 ? baseUrl : "index.html") + "?modo=encuesta";
+    var baseUrl = window.location.href.split("?").shift().split("#").shift();
+    var linkEncuesta = (baseUrl && baseUrl.indexOf("http") === 0 ? baseUrl : "encuesta.html") + "?modo=encuesta";
     var wspMsg = "Hola! Te invito a responder esta encuesta de consumo musical para Latitud Vinilo en Barrio Yungay: " + linkEncuesta;
     var wspUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(wspMsg);
     var h = ['<div class="card tight kpi">' +
@@ -549,8 +546,9 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
     document.title = D.encuesta.titulo;
     $("#sub").textContent = D.encuesta.proyecto + " · " + D.encuesta.version;
     renderForm();
-    if (esModoEncuestado && $$("nav button")[0]) {
-      $$("nav button")[0].click();
+    if (esModoEncuestado) {
+      var firstNav = document.querySelector("nav button");
+      if (firstNav) firstNav.click();
     }
   });
 })();
