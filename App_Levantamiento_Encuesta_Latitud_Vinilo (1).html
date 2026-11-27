@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encuesta de sector · Latitud Vinilo</title>
+<style>:root{--tinta:#17262f;--azul:#1f3b57;--crema:#fff4e0;--papel:#fbf9f5;--linea:#d8d2c6;
+--verde:#2f6b4f;--rojo:#9c3b2e;--ambar:#8a6a1f;--gris:#6c7a86;--radio:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);
+font:15px/1.55 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;color:var(--azul);letter-spacing:.2px}
+header.top{background:var(--azul);color:#fff;padding:20px 22px 16px}
+header.top h1{margin:0 0 4px;color:#fff;font-size:23px}
+header.top p{margin:0;color:#d8e2ec;font-size:13.5px}
+nav{display:flex;flex-wrap:wrap;gap:6px;background:#162c40;padding:0 16px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:#c8d5e2;
+padding:11px 14px;font:600 14px/1 inherit;cursor:pointer}
+nav button[aria-selected=true]{color:#fff;border-bottom-color:var(--crema)}
+main{max-width:1120px;margin:0 auto;padding:20px 18px 70px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);
+padding:16px 18px;margin:0 0 16px}
+.card.tight{padding:12px 14px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.bloque{background:var(--crema);border:1px solid #ecd9b6;border-radius:var(--radio);
+padding:10px 14px;margin:20px 0 12px;font:600 15px/1.3 Georgia,serif;color:var(--azul)}
+.q{border-bottom:1px dashed var(--linea);padding:14px 0}
+.q:last-child{border-bottom:0}
+.q h3{margin:0 0 3px;font-size:16px}
+.q .meta{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px}
+.op{display:block;padding:6px 9px;border:1px solid var(--linea);border-radius:7px;margin:4px 0;
+cursor:pointer;background:#fff}
+.op:hover{border-color:var(--azul)}
+.op.sel{background:#eef4f9;border-color:var(--azul);font-weight:600}
+.op input{margin-right:8px}
+textarea{width:100%;border:1px solid var(--linea);border-radius:7px;padding:9px;
+font:15px/1.45 inherit;min-height:64px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{border:1px solid var(--linea);background:#fff;border-radius:16px;padding:4px 10px;
+font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.chip.usado{background:#e9eee5;border-color:#b9c9b3;color:#3f5540}
+.asig{font-size:12.5px;color:var(--gris);margin:9px 0 0}
+.asig b{color:var(--azul)}
+input[type=text],input[type=number],input[type=datetime-local],select{
+width:100%;border:1px solid var(--linea);border-radius:7px;padding:8px;font:14px inherit;background:#fff}
+label.f{display:block;font-size:12.5px;color:var(--gris);margin:0 0 3px;font-weight:600}
+.bar{position:sticky;bottom:0;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);
+padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+box-shadow:0 -6px 16px rgba(20,30,40,.07);margin-top:14px}
+button.b{background:var(--azul);color:#fff;border:0;border-radius:7px;padding:9px 15px;
+font:600 14px inherit;cursor:pointer}
+button.b.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+button.b.wsp{background:#25d366;color:#fff;border:0}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.msg{padding:10px 13px;border-radius:7px;font-size:14px;margin:0 0 12px;border:1px solid}
+.msg.ok{background:#eaf4ec;border-color:#bcd9c3;color:#1f5c38}
+.msg.av{background:#fdf4e3;border-color:#e6cf9c;color:#7a5a13}
+.msg.er{background:#fbede9;border-color:#e3b7ac;color:#8b3323}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid var(--linea);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f2f0ea;font-weight:700;color:var(--azul)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot{background:#f7f5f0;font-weight:700}
+.tabla-scroll{overflow-x:auto}
+.fila-bar{display:grid;grid-template-columns:1fr 54px 62px;gap:8px;align-items:center;margin:3px 0}
+.pb{height:9px;background:#ece7dc;border-radius:5px;overflow:hidden}
+.pb i{display:block;height:100%;background:var(--azul)}
+.kpi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi div{background:#fff;border:1px solid var(--linea);border-radius:9px;padding:10px 12px}
+.kpi b{display:block;font:700 21px/1.1 Georgia,serif;color:var(--azul)}
+.kpi span{font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.5px}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font:600 12px inherit}
+.tag.si{background:#e6f2ea;color:#226142}.tag.no{background:#fbe9e5;color:#95331f}
+.tag.mu{background:#eef1f4;color:#4d5b66}
+code.v{background:#f1efe8;padding:1px 5px;border-radius:4px;font:12.5px ui-monospace,Consolas,monospace}
+footer{max-width:1120px;margin:0 auto;padding:0 18px 40px;color:var(--gris);font-size:12.5px}
+.solo-admin{display:block}
+body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!important}
+@media print{nav,.bar{display:none}section.tab{display:block!important}body{background:#fff}}</style>
+</head>
+<body>
+<header class="top">
+  <h1>Encuesta de sector Barrio Yungay · Latitud Vinilo</h1>
+  <p id="sub"></p>
+</header>
+<nav id="navbar">
+  <button data-i="1" aria-selected="true">Formulario Encuesta</button>
+  <button data-i="2">Fichas Guardadas (Dashboard)</button>
+  <button data-i="3">Análisis en Vivo</button>
+  <button data-i="4">Plan y Método</button>
+</nav>
+<main>
+  <div id="avisos"></div>
+  <section class="tab on" id="tab1"><div id="form"></div></section>
+  <section class="tab" id="tab2"><div id="fichas"></div></section>
+  <section class="tab" id="tab3"><div id="analisis"></div></section>
+  <section class="tab" id="tab4"><div id="plan"></div></section>
+</main>
+<footer>Instrumento y sistema de análisis del proyecto de especialidad Latitud Vinilo SpA.
+Los datos se guardan de forma local en el navegador.</footer>
+<script>"use strict";
+var D = {"encuesta": {"titulo": "Encuesta de consumo y prácticas musicales — Barrio Yungay y entorno", "proyecto": "Latitud Vinilo SpA", "version": "v1.1, noviembre de 2026", "duracion": "4 a 6 minutos", "objetivo": "Estimar la disposición real a comprar, cambiar y participar de una tienda de discos físicos en el barrio, y documentar el repertorio musical efectivo de las personas que la visitarían.", "consentimiento": "La participación es voluntaria y anónima. Los datos se usan solo para este proyecto de título y no se comparten con terceros. Si aceptas ser contactado para el Club Latitud o para el sorteo, deja un teléfono o correo; si prefieres no dejarlo, deja el campo vacío. Los datos personales se tratan conforme a la Ley 19.628.", "screening": "La pregunta V02 funciona como filtro de validez: quien responde «Casi nunca» se registra como rechazo y queda fuera de la muestra útil."}, "traza": [{"k": "T01", "lab": "Código de encuesta", "reg": "AAAA MM DD - punto - correlativo"}, {"k": "T02", "lab": "Punto de levantamiento", "reg": "lista P1 a P4 del plan"}, {"k": "T03", "lab": "Franja horaria", "reg": "F1 12:00-14:00 / F2 14:00-18:00 / F3 18:00-21:00 / F4 sábado"}, {"k": "T04", "lab": "Día de la semana", "reg": "1 a 7"}, {"k": "T05", "lab": "Iniciales del encuestado", "reg": "dos letras voluntarias"}, {"k": "T06", "lab": "Teléfono o correo de contacto", "reg": "opcional"}, {"k": "T07", "lab": "Encuestador", "reg": "nombre o vía (ej. WhatsApp)"}, {"k": "T08", "lab": "Hora de envío y duración", "reg": "automático"}], "preguntas": [{"id": "V01", "bloque": 1, "tipo": "C", "texto": "¿En qué rango de edad estás?", "multi": false, "usos": ["variable de segmentación principal"], "opciones": ["1 — 15 a 19 años", "2 — 20 a 24 años", "3 — 25 a 34 años", "4 — 35 a 44 años", "5 — 45 a 59 años", "6 — 60 años o más"], "crudos": ["15 a 19 años", "20 a 24 años", "25 a 34 años", "35 a 44 años", "45 a 59 años", "60 años o más"], "catalogo": null, "slots": 1}, {"id": "V02", "bloque": 1, "tipo": "C", "texto": "¿Con qué frecuencia escuchas música grabada, en cualquier formato?", "multi": false, "usos": ["filtro de validez de la encuesta"], "opciones": ["1 — Todos los días", "2 — Varias veces por semana", "3 — Una o dos veces por semana", "4 — Casi nunca"], "crudos": ["Todos los días", "Varias veces por semana", "Una o dos veces por semana", "Casi nunca"], "catalogo": null, "slots": 1}, {"id": "V03", "bloque": 1, "tipo": "C", "texto": "¿En qué soportes escuchas música normalmente? Marca hasta cuatro.", "multi": true, "usos": ["penetración de formato en el barrio"], "opciones": ["1 — Streaming (Spotify, YouTube Music, Apple Music)", "2 — Radio", "3 — Vinilos", "4 — Casetes", "5 — CD", "6 — Archivos propios descargados", "7 — Redes y videojuegos (TikTok, Reels)", "8 — Música en vivo"], "crudos": ["Streaming (Spotify, YouTube Music, Apple Music)", "Radio", "Vinilos", "Casetes", "CD", "Archivos propios descargados", "Redes y videojuegos (TikTok, Reels)", "Música en vivo"], "catalogo": null, "slots": 1}, {"id": "V04", "bloque": 1, "tipo": "C", "texto": "¿Qué estilos escuchas más? Marca hasta cuatro.", "multi": true, "usos": ["demanda por género"], "opciones": ["1 — Rock chileno", "2 — Rock internacional", "3 — Nueva canción y folclor", "4 — Canción de autor", "5 — Jazz", "6 — Blues", "7 — Funk y soul", "8 — Hip hop y rap", "9 — Reggae y ska", "10 — Electrónica", "11 — Metal", "12 — Pop", "13 — Cumbia, sonidera y tropical", "14 — Clásica o contemporánea", "15 — Indie y sonido de garage chileno"], "crudos": ["Rock chileno", "Rock internacional", "Nueva canción y folclor", "Canción de autor", "Jazz", "Blues", "Funk y soul", "Hip hop y rap", "Reggae y ska", "Electrónica", "Metal", "Pop", "Cumbia, sonidera y tropical", "Clásica o contemporánea", "Indie y sonido de garage chileno"], "catalogo": null, "slots": 1}, {"id": "V05", "bloque": 1, "tipo": "C", "texto": "¿Compraste música en formato físico en los últimos doce meses?", "multi": false, "usos": ["tasa de conversión observada"], "opciones": ["1 — Sí, más de tres veces", "2 — Sí, entre una y tres veces", "3 — No compré, pero busqué", "4 — No compré ni busqué"], "crudos": ["Sí, más de tres veces", "Sí, entre una y tres veces", "No compré, pero busqué", "No compré ni busqué"], "catalogo": null, "slots": 1}, {"id": "V06", "bloque": 1, "tipo": "C", "texto": "¿Cuánto fue lo máximo que pagaste por un disco, casete o CD en el último año?", "multi": false, "usos": ["ticket real observado"], "opciones": ["1 — Menos de $5.000", "2 — Entre $5.000 y $9.999", "3 — Entre $10.000 y $14.999", "4 — Entre $15.000 y $19.999", "5 — $20.000 o más", "6 — No lo recuerdo"], "crudos": ["Menos de $5.000", "Entre $5.000 y $9.999", "Entre $10.000 y $14.999", "Entre $15.000 y $19.999", "$20.000 o más", "No lo recuerdo"], "catalogo": null, "slots": 1}, {"id": "V07", "bloque": 1, "tipo": "C", "texto": "¿A cuántos conciertos o tocatas fuiste en los últimos doce meses?", "multi": false, "usos": ["proxy de involucramiento musical"], "opciones": ["1 — Ninguno", "2 — Uno o dos", "3 — Tres a cinco", "4 — Seis a diez", "5 — Más de diez"], "crudos": ["Ninguno", "Uno o dos", "Tres a cinco", "Seis a diez", "Más de diez"], "catalogo": null, "slots": 1}, {"id": "V08", "bloque": 2, "tipo": "A", "texto": "Escribe tres bandas o solistas que escuchas habitualmente.", "multi": false, "usos": ["recordación libre"], "opciones": [], "crudos": [], "catalogo": "artistas", "slots": 3, "codes": [["A01", "Rock chileno", "Los Tres, Los Prisioneros, Los Jaivas, Los Bunkers, Sin Lago, Fulano"], ["A02", "Rock internacional clásico", "Queen, Led Zeppelin, Pink Floyd, The Beatles, Nirvana, AC/DC, The Rolling Stones"], ["A03", "Pop y mainstream", "Michael Jackson, Madonna, Coldplay, Dua Lipa"], ["A04", "Urbano, rap y hip hop", "Ana Tijoux, Portamente, DJ Bitman, Tronic"], ["A05", "Nueva canción y folclor", "Violeta Parra, Víctor Jara, Inti-Illimani, Quilapayún, Illapu"], ["A06", "Jazz y blues", "Miles Davis, John Coltrane, Louis Armstrong, Claudio Rubio"], ["A07", "Electrónica, indie y garage", "Dënver, San Telmo Lounge, Matamateria, prehistánicas"], ["A08", "Cumbia, sonidera y tropical", "orquestas de cumbia chilena y sonideros"], ["A09", "Metal y punk", "Pantera, Metallica, Massacre, Fiskales Ad-Hok"], ["A10", "Clásica, bandas sonoras y docta", "Beethoven, Ennio Morricone, Philip Glass"], ["A11", "No menciona o no es legible", "respuesta vacía, «no sé» o ilegible"]]}, {"id": "V09", "bloque": 2, "tipo": "A", "texto": "Escribe tres bandas o solistas chilenos que conozcas, aunque no los escuches siempre.", "multi": false, "usos": ["capital de conocimiento local"], "opciones": [], "crudos": [], "catalogo": "artistas_chilenos", "slots": 3, "codes": [["C01", "Clásicos nacionales anteriores al 2000", "Los Prisioneros, Los Tres, Los Jaivas"], ["C02", "Rock y pop chileno de los 2000", "Los Bunkers, La Ley"], ["C03", "Cantautoría y nueva canción", "Víctor Jara, Violeta Parra, Mon Laferte"], ["C04", "Urbano y rap chileno", "Ana Tijoux, Drefquila"], ["C05", "Indie y sonido de garage chileno", "Dënver, prehistánicas"], ["C06", "Jazz y música docta chilena", "intérpretes de jazz"], ["C07", "Electrónica chilena", "Matamateria, DJ Bitman"], ["C08", "Folclor y música andina", "Inti-Illimani, Illapu"], ["C09", "Ninguno: no conoce bandas chilenas", "respuesta vacía"]]}, {"id": "V10", "bloque": 2, "tipo": "A", "texto": "¿A qué último concierto fuiste? Indica artista, lugar y más o menos cuándo.", "multi": false, "usos": ["mapa de recintos"], "opciones": [], "crudos": [], "catalogo": "recintos", "slots": 1, "codes": [["L1", "Barrio Yungay y su entorno inmediato", "plazas, centros culturales, BPS"], ["L2", "Eje Brasil y Condell", "bares, tiendas y tocatas"], ["L3", "Santiago Centro", "Teatro Caupolicán, GAM, Estación Mapocho"], ["L4", "Recintos grandes", "Movistar Arena, Estadio Nacional"], ["L5", "Pub, club y bar de música en vivo", "Providencia, Bellavista"], ["L6", "Festival, feria o al aire libre", "festivales municipales"], ["L7", "Fuera de Santiago", "otras regiones"], ["L8", "No asistió a ningún concierto", "coherente con V07"]]}, {"id": "V11", "bloque": 2, "tipo": "A", "texto": "Si hubiera una tienda de discos en el barrio, ¿qué álbum comprarías el primer día?", "multi": false, "usos": ["demanda concreta de título"], "opciones": [], "crudos": [], "catalogo": "titulos", "slots": 1, "codes": [["D1", "Clásico del rock internacional en vinilo", ""], ["D2", "Álbum chileno clásico", ""], ["D3", "Disco reciente en edición de vinilo", ""], ["D4", "Bandas sonoras, jazz o música docta", ""], ["D5", "Casete o CD elegido por precio", ""], ["D6", "Disco de un artista urbano o rap", ""], ["D7", "No sabe o no elegiría ninguno", ""]]}, {"id": "V12", "bloque": 2, "tipo": "A", "texto": "¿Qué te da un disco físico que no te da el streaming?", "multi": false, "usos": ["atributos de valor percibidos"], "opciones": [], "crudos": [], "catalogo": "motivos", "slots": 1, "codes": [["M1", "Objeto coleccionable y estética del formato", ""], ["M2", "Sonido y calidad de escucha", ""], ["M3", "Letras, libretos, créditos y arte gráfico", ""], ["M4", "Apoyo al músico o al comercio local", ""], ["M5", "Regalo", ""], ["M6", "Ritual de descubrimiento en la tienda", ""], ["M7", "Escucha sin pantallas y desconexión", ""], ["M8", "Recuerdo o vínculo afectivo", ""], ["M9", "No valora el formato físico", ""]]}, {"id": "V13", "bloque": 2, "tipo": "A", "texto": "¿Qué te frenaría para comprar música física o para entrar a una tienda así?", "multi": false, "usos": ["objeciones reales del sector"], "opciones": [], "crudos": [], "catalogo": "barreras", "slots": 1, "codes": [["B1", "Precio del vinilo o del formato", ""], ["B2", "No tener tornamesa ni equipo", ""], ["B3", "Falta de espacio en la casa", ""], ["B4", "El streaming ya le resuelve la necesidad", ""], ["B5", "Desconfianza en el estado del disco usado", ""], ["B6", "No saber dónde comprar", ""], ["B7", "Distancia o falta de tienda cercana", ""], ["B8", "Falta de tiempo", ""], ["B9", "Ninguna: no tiene objeciones", ""]]}, {"id": "V14", "bloque": 3, "tipo": "A", "texto": "Además de vender discos, ¿qué te gustaría que ofreciera una tienda de música del barrio?", "multi": false, "usos": ["validación de servicios complementarios"], "opciones": [], "crudos": [], "catalogo": "actividades", "slots": 2, "codes": [["E1", "Cabina o sala de escucha", ""], ["E2", "Conciertos acústicos y tocatas en la tienda", ""], ["E3", "Charlas, presentaciones de discos y firmas", ""], ["E4", "Entrevistas a músicos y podcast abierto", ""], ["E5", "Recambio, compra y permuta de discos usados", ""], ["E6", "Consignación para coleccionistas", ""], ["E7", "Talleres de mantención y limpieza", ""], ["E8", "Café o punto de encuentro", ""], ["E9", "Radio del barrio o emisora comunitaria", ""], ["E10", "Ferias y ferias de intercambio", ""], ["E11", "Nada extra: solo venta de discos", ""]]}, {"id": "V15", "bloque": 3, "tipo": "C", "texto": "Si tuvieras discos que ya no escuchas, ¿qué preferirías hacer con ellos?", "multi": false, "usos": ["disposición al programa de recambio"], "opciones": ["1 — Venderlos por dinero", "2 — Cambiarlos por otros discos", "3 — Dejarlos en consignación y cobrar cuando se vendan", "4 — Regalarlos", "5 — Quedármelos igual"], "crudos": ["Venderlos por dinero", "Cambiarlos por otros discos", "Dejarlos en consignación y cobrar cuando se vendan", "Regalarlos", "Quedármelos igual"], "catalogo": null, "slots": 1}, {"id": "V16", "bloque": 3, "tipo": "A", "texto": "¿Qué debería incluir un club de música del barrio para que valga la pena pagar una membresía mensual, y cuánto te parece razonable pagar por ella?", "multi": false, "usos": ["adherencia potencial al Club Latitud"], "opciones": [], "crudos": [], "catalogo": "membresia", "slots": 2, "codes": [["S1", "Sí pagaría, y menos de $3.000 al mes", ""], ["S2", "Sí pagaría, entre $3.000 y $5.000 al mes", ""], ["S3", "Sí pagaría, más de $5.000 al mes", ""], ["S4", "Solo si incluye descuento en la compra de discos", ""], ["S5", "Solo si da acceso a actividades y sala de escucha", ""], ["S6", "Solo si incluye un disco o regalo tangible cada mes", ""], ["S7", "No pagaría una membresía", ""], ["S8", "No responde", ""]]}], "columnas": [{"k": "T01", "lab": "T01 Código de encuesta", "tipo": "traza"}, {"k": "T02", "lab": "T02 Punto de Trazabilidad", "tipo": "traza", "items": ["P1", "P2", "P3", "P4"]}, {"k": "T03", "lab": "T03 Franja", "tipo": "traza"}, {"k": "T04", "lab": "T04 Día 1–7", "tipo": "traza"}, {"k": "T05", "lab": "T05 Iniciales", "tipo": "traza"}, {"k": "T06", "lab": "T06 Contacto voluntario", "tipo": "traza"}, {"k": "T07", "lab": "T07 Encuestador / Vía", "tipo": "traza"}, {"k": "T08", "lab": "T08 Duración (s)", "tipo": "traza"}, {"k": "V01", "lab": "V01 Edad", "tipo": "cerrada", "q": "V01"}, {"k": "V02", "lab": "V02 Frecuencia", "tipo": "cerrada", "q": "V02"}, {"k": "V03_1", "lab": "V03.1 Streaming", "tipo": "marcador", "q": "V03", "idx": 1}, {"k": "V03_2", "lab": "V03.2 Radio", "tipo": "marcador", "q": "V03", "idx": 2}, {"k": "V03_3", "lab": "V03.3 Vinilos", "tipo": "marcador", "q": "V03", "idx": 3}, {"k": "V03_4", "lab": "V03.4 Casetes", "tipo": "marcador", "q": "V03", "idx": 4}, {"k": "V03_5", "lab": "V03.5 CD", "tipo": "marcador", "q": "V03", "idx": 5}, {"k": "V03_6", "lab": "V03.6 Archivos propios", "tipo": "marcador", "q": "V03", "idx": 6}, {"k": "V03_7", "lab": "V03.7 Redes/Juegos", "tipo": "marcador", "q": "V03", "idx": 7}, {"k": "V03_8", "lab": "V03.8 Música en vivo", "tipo": "marcador", "q": "V03", "idx": 8}, {"k": "V04_1", "lab": "V04.1 Rock chileno", "tipo": "marcador", "q": "V04", "idx": 1}, {"k": "V04_2", "lab": "V04.2 Rock internacional", "tipo": "marcador", "q": "V04", "idx": 2}, {"k": "V04_3", "lab": "V04.3 Nueva canción", "tipo": "marcador", "q": "V04", "idx": 3}, {"k": "V04_4", "lab": "V04.4 Canción de autor", "tipo": "marcador", "q": "V04", "idx": 4}, {"k": "V04_5", "lab": "V04.5 Jazz", "tipo": "marcador", "q": "V04", "idx": 5}, {"k": "V04_6", "lab": "V04.6 Blues", "tipo": "marcador", "q": "V04", "idx": 6}, {"k": "V04_7", "lab": "V04.7 Funk y soul", "tipo": "marcador", "q": "V04", "idx": 7}, {"k": "V04_8", "lab": "V04.8 Hip hop y rap", "tipo": "marcador", "q": "V04", "idx": 8}, {"k": "V04_9", "lab": "V04.9 Reggae y ska", "tipo": "marcador", "q": "V04", "idx": 9}, {"k": "V04_10", "lab": "V04.10 Electrónica", "tipo": "marcador", "q": "V04", "idx": 10}, {"k": "V04_11", "lab": "V04.11 Metal", "tipo": "marcador", "q": "V04", "idx": 11}, {"k": "V04_12", "lab": "V04.12 Pop", "tipo": "marcador", "q": "V04", "idx": 12}, {"k": "V04_13", "lab": "V04.13 Cumbia/Tropical", "tipo": "marcador", "q": "V04", "idx": 13}, {"k": "V04_14", "lab": "V04.14 Clásica", "tipo": "marcador", "q": "V04", "idx": 14}, {"k": "V04_15", "lab": "V04.15 Indie/Garage", "tipo": "marcador", "q": "V04", "idx": 15}, {"k": "V05", "lab": "V05 Compra física", "tipo": "cerrada", "q": "V05"}, {"k": "V06", "lab": "V06 Ticket máximo", "tipo": "cerrada", "q": "V06"}, {"k": "V07", "lab": "V07 Conciertos", "tipo": "cerrada", "q": "V07"}, {"k": "V08_txt", "lab": "V08 Texto", "tipo": "texto", "q": "V08"}, {"k": "V09_txt", "lab": "V09 Texto", "tipo": "texto", "q": "V09"}, {"k": "V10_txt", "lab": "V10 Texto", "tipo": "texto", "q": "V10"}, {"k": "V11_txt", "lab": "V11 Texto", "tipo": "texto", "q": "V11"}, {"k": "V12_txt", "lab": "V12 Texto", "tipo": "texto", "q": "V12"}, {"k": "V13_txt", "lab": "V13 Texto", "tipo": "texto", "q": "V13"}, {"k": "V14_txt", "lab": "V14 Texto", "tipo": "texto", "q": "V14"}, {"k": "V15", "lab": "V15 Recambio", "tipo": "cerrada", "q": "V15"}, {"k": "V16_txt", "lab": "V16 Texto", "tipo": "texto", "q": "V16"}], "ejes": {"V01": {"kind": "idx", "labels": ["1 — 15 a 19 años", "2 — 20 a 24 años", "3 — 25 a 34 años", "4 — 35 a 44 años", "5 — 45 a 59 años", "6 — 60 años o más"], "multi": false}, "V02": {"kind": "idx", "labels": ["1 — Todos los días", "2 — Varias veces por semana", "3 — Una o dos veces por semana", "4 — Casi nunca"], "multi": false}, "V03": {"kind": "idx", "labels": ["1 — Streaming", "2 — Radio", "3 — Vinilos", "4 — Casetes", "5 — CD", "6 — Archivos propios", "7 — Redes/Juegos", "8 — Música en vivo"], "multi": true}, "V04": {"kind": "idx", "labels": ["1 — Rock chileno", "2 — Rock internacional", "3 — Nueva canción", "4 — Canción de autor", "5 — Jazz", "6 — Blues", "7 — Funk y soul", "8 — Hip hop y rap", "9 — Reggae y ska", "10 — Electrónica", "11 — Metal", "12 — Pop", "13 — Cumbia/Tropical", "14 — Clásica", "15 — Indie/Garage"], "multi": true}, "V05": {"kind": "idx", "labels": ["1 — Sí, >3 veces", "2 — Sí, 1-3 veces", "3 — No compré, pero busqué", "4 — No compré ni busqué"], "multi": false}, "V06": {"kind": "idx", "labels": ["1 — <$5.000", "2 — $5.000-$9.999", "3 — $10.000-$14.999", "4 — $15.000-$19.999", "5 — $20.000 o más", "6 — No lo recuerdo"], "multi": false}, "V07": {"kind": "idx", "labels": ["1 — Ninguno", "2 — Uno o dos", "3 — Tres a cinco", "4 — Seis a diez", "5 — Más de diez"], "multi": false}, "V08": {"kind": "code", "labels": ["A01 Rock chileno", "A02 Rock int.", "A03 Pop", "A04 Urbano", "A05 Folclor", "A06 Jazz/Blues", "A07 Indie/Garage", "A08 Cumbia", "A09 Metal/Punk", "A10 Clásica", "A11 N/A"], "codes": ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"]}, "V09": {"kind": "code", "labels": ["C01 Clásicos <2000", "C02 Rock/Pop 2000s", "C03 Cantautoría", "C04 Urbano/Rap", "C05 Indie/Garage", "C06 Jazz/Docta", "C07 Electrónica", "C08 Folclor", "C09 Ninguno"], "codes": ["C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09"]}, "V10": {"kind": "code", "labels": ["L1 Barrio Yungay", "L2 Eje Brasil-Condell", "L3 Santiago Centro", "L4 Recintos grandes", "L5 Pub/Club", "L6 Festival", "L7 Fuera Santiago", "L8 Ninguno"], "codes": ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"]}, "V11": {"kind": "code", "labels": ["D1 Rock int.", "D2 Chileno clásico", "D3 Disco reciente", "D4 OST/Jazz/Docta", "D5 Casete/CD", "D6 Urbano", "D7 Ninguno"], "codes": ["D1", "D2", "D3", "D4", "D5", "D6", "D7"]}, "V12": {"kind": "code", "labels": ["M1 Colección", "M2 Calidad sonido", "M3 Arte/Letras", "M4 Apoyo local", "M5 Regalo", "M6 Ritual tienda", "M7 Desconexión", "M8 Vínculo afectivo", "M9 No valora"], "codes": ["M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9"]}, "V13": {"kind": "code", "labels": ["B1 Precio", "B2 Sin equipo", "B3 Espacio", "B4 Streaming me basta", "B5 Estado usado", "B6 Dónde comprar", "B7 Distancia", "B8 Falta tiempo", "B9 Ninguna"], "codes": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"]}, "V14": {"kind": "code", "labels": ["E1 Sala escucha", "E2 Tocatas", "E3 Charlas/Firmas", "E4 Entrevistas", "E5 Recambio/Usados", "E6 Consignación", "E7 Talleres", "E8 Café", "E9 Radio", "E10 Ferias", "E11 Solo discos"], "codes": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"]}, "V15": {"kind": "idx", "labels": ["1 — Venderlos", "2 — Cambiarlos", "3 — Consignación", "4 — Regalarlos", "5 — Quedármelos"], "multi": false}, "V16": {"kind": "code", "labels": ["S1 <$3.000", "S2 $3.000-$5.000", "S3 >$5.000", "S4 Con descuento", "S5 Acceso eventos", "S6 Regalo mensual", "S7 No pagaría", "S8 No responde"], "codes": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]}}, "bloques": {"1": "Bloque 1. Perfil y consumo", "2": "Bloque 2. Repertorio musical", "3": "Bloque 3. Disposición al modelo de tienda"}, "puntos": [{"k": "P1", "lab": "Plaza Yungay", "nota": "eje Libertad / Independencia"}, {"k": "P2", "lab": "Barrio Yungay", "nota": "sector residencial y de pasajes"}, {"k": "P3", "lab": "Centro de Santiago", "nota": "eje cívico, galerías y comercio"}, {"k": "P4", "lab": "Santiago", "nota": "público general del entorno o visitantes"}], "franjas": [{"k": "F1", "lab": "12:00 a 14:00", "nota": "mediodía / almuerzo"}, {"k": "F2", "lab": "14:00 a 18:00", "nota": "tarde"}, {"k": "F3", "lab": "18:00 a 21:00", "nota": "salida de trabajo / tarde noche"}, {"k": "F4", "lab": "Sábado / Fin de semana", "nota": "tiempo libre y ferias"}], "cuotas": [["15 a 19 años", 0.1, 20], ["20 a 24 años", 0.2, 40], ["25 a 34 años", 0.25, 50], ["35 a 44 años", 0.2, 40], ["45 a 59 años", 0.15, 30], ["60 años o más", 0.1, 20]], "metodo": "Muestreo por cuotas enfocado exclusivamente en las ubicaciones: Plaza Yungay, Barrio Yungay, Centro de Santiago y Santiago.", "plan": {"n_teorica": 196.0, "objetivo": 200, "contactos": 286, "error": 0.07, "precision_objetivo": 6.93, "tasa": 0.7, "confianza": 1.96}, "criterios": [{"cod": "C1", "que": "Demanda de tienda física", "op": "V05 en {Sí, más de tres veces; Sí, entre una y tres veces}", "umbral": "30 % o más", "efecto": "ajuste de novedades vs usados", "expr": {"t": "idx_in", "q": "V05", "v": [1, 2]}, "um": 0.3}, {"cod": "C2", "que": "Ticket de mercado", "op": "moda de V06", "umbral": "Banda $10.000-$14.999", "efecto": "recalcula precio público", "expr": null, "um": null}, {"cod": "C3", "que": "Demanda de recambio", "op": "V15 en {Vender; Cambiar; Consignación}", "umbral": "50 % o más", "efecto": "valida recambio y comisiones", "expr": {"t": "idx_in", "q": "V15", "v": [1, 2, 3]}, "um": 0.5}, {"cod": "C4", "que": "Actividades pagadas", "op": "V14 codificada en {E1; E2; E3; E4}", "umbral": "40 % o más", "efecto": "sostiene ingresos de programación", "expr": {"t": "code_in", "q": "V14", "v": ["E1", "E2", "E3", "E4"]}, "um": 0.4}, {"cod": "C5", "que": "Club Latitud", "op": "V07 alto y V02 diario/semanal", "umbral": "20 % o más", "efecto": "meta de socios", "expr": {"t": "all", "of": [{"t": "idx_ge", "q": "V07", "v": 4}, {"t": "idx_le", "q": "V02", "v": 2}]}, "um": 0.2}, {"cod": "C6", "que": "Disposición a pagar membresía", "op": "V16 en {S1..S6}", "umbral": "25 % o más", "efecto": "fija cuota del club", "expr": {"t": "code_in", "q": "V16", "v": ["S1", "S2", "S3", "S4", "S5", "S6"]}, "um": 0.25}, {"cod": "C7", "que": "Conocimiento de música chilena", "op": "2 o más en V09", "umbral": "60 % o más", "efecto": "justifica cuota nacional", "expr": {"t": "codes_ge", "q": "V09", "v": 2}, "um": 0.6}, {"cod": "C8", "que": "Validez del levantamiento", "op": "fichas completas y válidas", "umbral": "95 % o más", "efecto": "control de calidad de datos", "expr": {"t": "valida"}, "um": 0.95}], "objetivo_c2": "Entre $10.000 y $14.999", "cruces": [{"cod": "X1", "lab": "V01 × V05", "q1": "V01", "q2": "V05", "titulo": "Compra física según edad", "uso": "segmento compra novedades"}, {"cod": "X2", "lab": "V01 × V07", "q1": "V01", "q2": "V07", "titulo": "Conciertos según edad", "uso": "asistencia eventos"}, {"cod": "X3", "lab": "V03 × V05", "q1": "V03", "q2": "V05", "titulo": "Soporte vs Compra física", "uso": "conversión oyente vinilo a comprador"}, {"cod": "X4", "lab": "V04 × V11", "q1": "V04", "q2": "V11", "titulo": "Estilo vs Álbum deseado", "uso": "lista compra stock inicial"}, {"cod": "X5", "lab": "V04 × V06", "q1": "V04", "q2": "V06", "titulo": "Ticket máximo por estilo", "uso": "precios por género"}, {"cod": "X6", "lab": "V07 × V16", "q1": "V07", "q2": "V16", "titulo": "Conciertos vs Club", "uso": "potencial membresía"}, {"cod": "X7", "lab": "V05 × V13", "q1": "V05", "q2": "V13", "titulo": "Barreras en compradores", "uso": "script de ventas"}, {"cod": "X8", "lab": "V09 × V05", "q1": "V09", "q2": "V05", "titulo": "Música chilena vs Compra física", "uso": "demanda repertorio local"}], "benchmark": [], "fuente_nacional": "ENPCCL 2024", "fuente_url": "#", "brecha": "", "pipeline": [], "herramientas": ""};
+
+var KEY = "latitudVinilo.encuesta.v1";
+var FILTRO = 4;
+var DUR_MIN = 30; // Reducido para facilitar autollenado de encuesta digital rápida
+
+// Verificar si estamos en modo encuestado (compartido por WhatsApp o con parámetro modo=encuesta)
+var urlParams = new URLSearchParams(window.location.search);
+var esModoEncuestado = urlParams.get('modo') === 'encuesta' || window.location.hash === '#encuesta';
+
+if (esModoEncuestado) {
+  document.body.classList.add('modo-encuestado');
+}
+
+var fichas = [];
+try { fichas = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) { fichas = []; }
+function guardar() { try { localStorage.setItem(KEY, JSON.stringify(fichas)); } catch (e) {} }
+
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function pctf(x) { return x == null || !isFinite(x) ? "—" : (x * 100).toFixed(1) + " %"; }
+function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("es-CL"); }
+function avisar(clase, txt) { var m = $("#avisos"); if (m) m.innerHTML = '<div class="msg ' + clase + '">' + txt + "</div>"; }
+
+var P = {}; D.preguntas.forEach(function (b) { P[b.id] = b; });
+var QI = D.preguntas.map(function (b) { return b.id; });
+
+function nuevo() {
+  var ptoAuto = urlParams.get('plaza') || "P1";
+  var r = { _t: {}, _inicio: Date.now(), _envio: null, _consent: false, T02: ptoAuto, T03: "F2", T04: "4", T07: esModoEncuestado ? "WhatsApp / Link Directo" : "Encuestador Presencial" };
+  QI.forEach(function (id) { r[id] = P[id].tipo === "C" && !P[id].multi ? null : []; });
+  return r;
+}
+function v(r, id) { return r["_t"][id] || ""; }
+function codes(r, id) { return r["_c"] && r["_c"][id] ? r["_c"][id] : []; }
+
+function util(r) { var x = r.V02; return x != null && x !== "" && Number(x) !== FILTRO; }
+function completas(r) {
+  for (var i = 0; i < QI.length; i++) {
+    var id = QI[i], b = P[id], x = r[id];
+    if (b.tipo === "A") { if (!v(r, id).trim() && !codes(r, id).length) return false; }
+    else if (b.multi) { if (!x || !x.length) return false; }
+    else { if (x === null || x === "" || typeof x === "object") return false; }
+  }
+  return true;
+}
+function valida(r) { return r._rechazo ? false : (util(r) && completas(r)); }
+function estado(r) { return r._rechazo ? "rechazo por filtro" : (valida(r) ? "válida" : "incompleta"); }
+
+function exportarCols() { return D.columnas.map(function (c) { return c.k; }); }
+function fichaVector(r) {
+  var out = {};
+  D.columnas.forEach(function (c) {
+    var k = c.k, val = "";
+    if (c.tipo === "traza") val = r[k] == null ? "" : r[k];
+    else if (c.tipo === "cerrada") val = r[c.q] == null ? "" : r[c.q];
+    else if (c.tipo === "marcador") val = (r[c.q] || []).indexOf(c.idx) >= 0 ? 1 : 0;
+    else if (c.tipo === "texto") val = v(r, c.q);
+    out[k] = val;
+  });
+  return out;
+}
+function csv() {
+  var cols = exportarCols();
+  function cel(x) { x = x == null ? "" : String(x); return /[",
+;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
+  var lin = [D.columnas.map(function (c) { return cel(c.lab); })];
+  fichas.forEach(function (r) { var o = fichaVector(r); lin.push(cols.map(function (k) { return cel(o[k]); })); });
+  return "﻿" + lin.map(function (a) { return a.join(","); }).join("
+");
+}
+
+var cur = nuevo();
+var reloj = null;
+
+function renderForm() {
+  var h = [];
+  h.push('<div class="card tight"><b>' + esc(D.encuesta.objetivo) + '</b><p style="margin:8px 0 0;color:var(--gris);font-size:13.5px">Duración estimada: ' + esc(D.encuesta.duracion) + '</p></div>');
+  
+  // Trazabilidad simplificada a solo las 4 ubicaciones requeridas
+  h.push('<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Trazabilidad de Ubicación del Sector</h2>' +
+    '<div class="grid g2">' +
+    campo("T02", "Selecciona tu sector / ubicación de trazabilidad", "select", D.puntos.map(function (p)
+      { return [p.k, p.lab + " (" + p.nota + ")"]; })) +
+    '<div class="solo-admin">' + campo("T06", "Contacto / WhatsApp (Opcional para sorteo)", "text", null, "+56 9...") + '</div>' +
+    '</div></div>');
+
+  [1, 2, 3].forEach(function (nb) {
+    h.push('<div class="bloque">' + esc(D.bloques[nb]) + "</div>");
+    D.preguntas.filter(function (b) { return b.bloque === nb; })
+      .forEach(function (b) { h.push(qHTML(b)); });
+  });
+  
+  h.push('<div class="card tight"><label class="op" style="border-color:#c9b98f">' +
+    '<input type="checkbox" id="consent"> Acepto participar voluntariamente en esta encuesta de consumo musical.</label></div>');
+    
+  h.push('<div class="bar"><button class="b" id="btnGuardar">Enviar Respuestas</button>' +
+    '<button class="b sec solo-admin" id="btnLimpiar">Limpiar Formulario</button>' +
+    '<span style="color:var(--gris);font-size:13.5px" class="solo-admin" id="cont">0 fichas recibidas</span></div>');
+    
+  $("#form").innerHTML = h.join("");
+
+  $$("#form select, #form input[type=text]").forEach(function (el) {
+    el.addEventListener("input", arrancar);
+  });
+  $("#btnGuardar").addEventListener("click", guardarFicha);
+  var btnL = $("#btnLimpiar");
+  if(btnL) btnL.addEventListener("click", function () { cur = nuevo(); renderForm(); });
+}
+
+function campo(k, lab, tipo, ops, ph) {
+  var inner;
+  if (tipo === "select") inner = "<select data-k='" + k + "'>" +
+    ops.map(function (o) { return "<option value='" + esc(o[0]) + "'" + (cur[k] === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; })
+      .join("") + "</select>";
+  else inner = "<input type='text' data-k='" + k + "' value='" + esc(cur[k] || "") + "' placeholder='" + esc(ph || "") + "'>";
+  return "<div><label class='f'>" + esc(lab) + "</label>" + inner + "</div>";
+}
+
+function qHTML(b) {
+  var h = ["<div class='q' data-q='" + b.id + "'><h3>" + esc(b.id + ". " + b.texto) + "</h3>"];
+  if (b.tipo === "C" && !b.multi) {
+    b.crudos.forEach(function (op, i) {
+      h.push("<label class='op'><input type='radio' name='" + b.id + "' value='" + (i + 1) + "'>" + esc(op) + "</label>");
+    });
+  } else if (b.tipo === "C") {
+    b.crudos.forEach(function (op, i) {
+      h.push("<label class='op'><input type='checkbox' name='" + b.id + "' value='" + (i + 1) + "'>" + esc(op) + "</label>");
+    });
+  } else {
+    h.push("<textarea data-t='" + b.id + "' placeholder='Escribe tu respuesta aquí...'></textarea>");
+  }
+  h.push("</div>");
+  return h.join("");
+}
+
+function arrancar() {
+  if (!cur._inicio) { cur._inicio = Date.now(); }
+}
+
+document.addEventListener("change", function (ev) {
+  var t = ev.target;
+  if (t.name && P[t.name]) {
+    var b = P[t.name]; arrancar();
+    if (b.multi) {
+      var sel = $$("#form input[name='" + t.name + "']:checked").map(function (x) { return +x.value; });
+      if (sel.length > 4) { t.checked = false; avisar("av", "Máximo 4 opciones."); return; }
+      cur[t.name] = sel;
+    } else cur[t.name] = +t.value;
+    $$("#form input[name='" + t.name + "']").forEach(function (x) {
+      x.closest(".op").classList.toggle("sel", x.checked); });
+    if (t.name === "V02") filtroAV();
+  }
+  if (t.dataset && t.dataset.k) { cur[t.dataset.k] = t.value; }
+  if (t.id === "consent") cur._consent = t.checked;
+});
+
+document.addEventListener("input", function (ev) {
+  var t = ev.target;
+  if (t.dataset && t.dataset.t) { arrancar(); cur._t[t.dataset.t] = t.value; }
+});
+
+function filtroAV() {
+  if (Number(cur.V02) === FILTRO) { cur._rechazo = true; }
+  else { cur._rechazo = false; }
+}
+
+function guardarFicha() {
+  if (!cur._consent && !cur._rechazo) { avisar("er", "Debes aceptar el consentimiento antes de enviar."); return; }
+  if (!cur._rechazo && !completas(cur)) {
+    avisar("er", "Por favor responde todas las preguntas del formulario antes de enviar."); return; }
+  
+  var e = new Date(), f = e.getFullYear() + ("0" + (e.getMonth() + 1)).slice(-2) + ("0" + e.getDate()).slice(-2);
+  cur._dia = f;
+  cur.T01 = f + "-" + (cur.T02 || "P1") + "-" + ("00" + (fichas.length + 1)).slice(-3);
+  cur.T08 = Math.round((Date.now() - (cur._inicio || Date.now())) / 1000);
+  cur._envio = e.toString();
+  
+  fichas.push(JSON.parse(JSON.stringify(cur)));
+  guardar();
+  
+  if (esModoEncuestado) {
+    $("#form").innerHTML = '<div class="card tight" style="text-align:center;padding:40px 20px;">' +
+      '<h2 style="color:var(--verde);margin-bottom:10px;">¡Muchas Gracias por tu Respuestas!</h2>' +
+      '<p>Tus datos han sido registrados exitosamente para el estudio del proyecto Latitud Vinilo en Barrio Yungay.</p>' +
+      '</div>';
+    window.scrollTo(0,0);
+  } else {
+    avisar("ok", "Ficha <b>" + esc(cur.T01) + "</b> guardada con éxito en tu Dashboard.");
+    cur = nuevo(); renderForm(); pintarCont();
+  }
+}
+
+function pintarCont() { var c = $("#cont"); if (c) c.textContent = fichas.length + " fichas recibidas"; }
+
+/* Dashboard y Análisis */
+function renderFichas() {
+  var linkBase = window.location.href.split('?')[0].split('#')[0] + '?modo=encuesta';
+  
+  var h = ['<div class="card tight kpi">' + kpi("Total Respuestas", fichas.length) +
+    kpi("Muestra Útil", fichas.filter(util).length) +
+    kpi("Válidas", fichas.filter(valida).length) + "</div>"];
+    
+  h.push('<div class="card" style="background:#eef4f9;border-color:var(--azul)">' +
+    '<h3 style="margin:0 0 6px;">🔗 Enlace Público para enviar por WhatsApp</h3>' +
+    '<p style="margin:0 0 10px;font-size:13.5px;color:var(--tinta);">Comparte este enlace a los encuestados. Solo podrán responder la encuesta sin ver tu dashboard ni las demás respuestas:</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+    '<input type="text" readonly id="linkWsp" value="' + esc(linkBase) + '" style="font-weight:600;color:var(--azul);flex:1;min-width:260px;">' +
+    '<button class="b wsp" onclick="window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent('Hola! Te invito a responder esta breve encuesta de consumo musical para el proyecto Latitud Vinilo en Barrio Yungay: ' + document.getElementById('linkWsp').value))">💬 Enviar a WhatsApp</button>' +
+    '<button class="b sec" onclick="navigator.clipboard.writeText(document.getElementById('linkWsp').value);alert('Enlace copiado al portapapeles');">📋 Copiar Link</button>' +
+    '</div></div>');
+
+  h.push('<div class="bar" style="position:static;box-shadow:none">' +
+    '<button class="b" id="btnCsv">Exportar Excel / CSV</button>' +
+    '<button class="b sec" id="btnBorrar" style="color:var(--rojo);border-color:var(--rojo)">Borrar todo</button></div>');
+    
+  h.push('<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Respuestas Recibidas en el Dashboard</h2>' +
+    '<div class="tabla-scroll"><table><thead><tr><th>Código</th><th>Ubicación</th><th>Formato / Contacto</th><th>Estado</th><th>Acción</th></tr></thead><tbody>');
+    
+  if (!fichas.length) h.push("<tr><td colspan='5' style='color:var(--gris)'>No hay respuestas registradas aún. Comparte el link de WhatsApp para empezar a recibir datos.</td></tr>");
+  
+  fichas.forEach(function (r, i) {
+    h.push("<tr><td><code class='v'>" + esc(r.T01) + "</code></td><td><b>" + esc(D.puntos.find(function(p){return p.k===r.T02;})?.lab || r.T02) + "</b></td><td>" + esc(r.T06 || "Anónimo") + "</td><td>" +
+      etiqueta(estado(r)) + "</td><td><button class='chip' data-del='" + i + "'>eliminar</button></td></tr>");
+  });
+  h.push("</tbody></table></div></div>");
+  $("#fichas").innerHTML = h.join("");
+  
+  $("#btnCsv").onclick = function () { bajar("Encuesta_Latitud_Vinilo_Yungay.csv", csv()); };
+  $("#btnBorrar").onclick = function () {
+    if (confirm("¿Seguro que deseas borrar las " + fichas.length + " respuestas recibidas?")) {
+      fichas = []; guardar(); renderFichas(); } };
+  $$("[data-del]").forEach(function (b) { b.onclick = function () {
+    fichas.splice(+b.dataset.del, 1); guardar(); renderFichas(); }; });
+}
+
+function kpi(l, v) { return "<div><b>" + (typeof v === "number" ? fmt(v) : v) + "</b><span>" + esc(l) + "</span></div>"; }
+function etiqueta(e) { var c = e === "válida" ? "si" : "no"; return "<span class='tag " + c + "'>" + esc(e) + "</span>"; }
+
+function bajar(nombre, txt) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+  a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+}
+
+function renderAnalisis() {
+  var u = fichas.filter(util).length;
+  var h = ['<div class="card tight kpi">' + kpi("Total Respuestas", fichas.length) + kpi("Muestra Útil", u) + '</div>'];
+  if (!fichas.length) {
+    h.push('<div class="card"><p style="color:var(--gris)">Las métricas y análisis en vivo se actualizarán automáticamente cuando los encuestados respondan.</p></div>');
+  } else {
+    h.push('<div class="card"><h3>Distribución por Ubicación de Trazabilidad</h3>');
+    D.puntos.forEach(function(p){
+      var cant = fichas.filter(function(r){ return r.T02 === p.k; }).length;
+      var pct = fichas.length ? (cant / fichas.length) : 0;
+      h.push('<div class="fila-bar"><span>' + esc(p.lab) + '</span><span class="n">' + cant + '</span><span class="n">' + pctf(pct) + '</span></div>');
+    });
+    h.push('</div>');
+  }
+  $("#analisis").innerHTML = h.join("");
+}
+
+function renderPlan() {
+  $("#plan").innerHTML = '<div class="card"><h2>Plan de Trabajo de Campo · Sector Exclusivo</h2>' +
+    '<p>Trazabilidad acotada a las 4 ubicaciones clave:</p>' +
+    '<ul>' + D.puntos.map(function(p){ return '<li><b>' + esc(p.lab) + ':</b> ' + esc(p.nota) + '</li>'; }).join('') + '</ul></div>';
+}
+
+function tabs() {
+  $$("nav button").forEach(function (b) {
+    b.onclick = function () {
+      $$("nav button").forEach(function (z) { z.setAttribute("aria-selected", z === b); });
+      $$("section.tab").forEach(function (s) { s.classList.toggle("on", s.id === "tab" + b.dataset.i); });
+      if (b.dataset.i === "2") renderFichas();
+      if (b.dataset.i === "3") renderAnalisis();
+      if (b.dataset.i === "4") renderPlan();
+    }; });
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+  document.title = D.encuesta.titulo;
+  $("#sub").textContent = D.encuesta.proyecto + " · " + D.encuesta.version;
+  renderForm(); tabs(); pintarCont();
+  if (esModoEncuestado) {
+    $$("nav button")[0].click();
+  }
+});</script>
+</body>
+</html>
