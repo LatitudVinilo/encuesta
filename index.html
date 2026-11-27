@@ -141,412 +141,419 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
-var parsed = JSON.parse(raw);
-if (Array.isArray(parsed)) fichas = parsed;
-}
-} catch (e) {
-fichas = [];
-}
-function guardarSoloLocal() {
-try { localStorage.setItem(KEY, JSON.stringify(fichas)); } catch (e) {}
-}
-function guardar() {
-guardarSoloLocal();
-var ultima = fichas[fichas.length - 1];
-if (ultima) {
-var payload = {
-access_key: "4534df2b-8d16-4c86-9449-fd0e174c75d0",
-subject: "Nueva Encuesta Barrio Yungay - Latitud Vinilo",
-T01: ultima.T01,
-T02: ultima.T02,
-T06: ultima.T06 || "",
-T07: ultima.T07 || "",
-T08: ultima.T08 || 0,
-dia: ultima._dia || "",
-envio: ultima._envio || "",
-consent: ultima._consent,
-rechazo: ultima._rechazo ? "true" : "false"
-};
-QI.forEach(function(id) {
-if (P[id].tipo === "A") {
-payload[id] = (ultima._t && ultima._t[id]) ? ultima._t[id] : "";
-} else if (Array.isArray(ultima[id])) {
-payload[id] = ultima[id].join(",");
-} else {
-payload[id] = ultima[id] != null ? ultima[id] : "";
-}
-});
-fetch("web3forms.com", {
-method: "POST",
-headers: { "Content-Type": "application/json", Accept: "application/json" },
-body: JSON.stringify(payload)
-});
-}
-}
-function $(s, r) { return (r || document).querySelector(s); }
-function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-function esc(s) {
-return String(s == null ? "" : s).replace(/[&<>"]/g, function(c) {
-return {"&":"&","<":"<",">":">",'"':"""}[c];
-});
-}
-function pctf(x) { return x == null || !isFinite(x) ? "—" : (x * 100).toFixed(1) + " %"; }
-function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("es-CL"); }
-function avisar(clase, txt) {
-var m = $("#avisos");
-if (!m) return;
-if (!txt) { m.innerHTML = ""; return; }
-m.innerHTML = '' + txt + "";
-}
-var P = {};
-D.preguntas.forEach(function(b) { P[b.id] = b; });
-var QI = D.preguntas.map(function(b) { return b.id; });
-function nuevo() {
-var ptoAuto = urlParams.get("plaza") || "P1";
-var r = {
-_t: {},
-_inicio: Date.now(),
-_envio: null,
-_consent: false,
-T02: ptoAuto,
-T06: "",
-T07: esModoEncuestado ? "WhatsApp / Link Directo" : "Encuestador Presencial"
-};
-QI.forEach(function(id) {
-r[id] = (P[id].tipo === "C" && !P[id].multi) ? null : [];
-});
-return r;
-}
-function txtResp(r, id) { return (r && r._t && r._t[id]) ? r._t[id] : ""; }
-function util(r) { var x = r.V02; return x != null && x !== "" && Number(x) !== FILTRO; }
-function completas(r) {
-for (var i = 0; i < QI.length; i++) {
-var id = QI[i], b = P[id], x = r[id];
-if (b.tipo === "A") {
-if (!txtResp(r, id).trim()) return false;
-} else if (b.multi) {
-if (!x || !x.length) return false;
-} else {
-if (x === null || x === "" || typeof x === "object") return false;
-}
-}
-return true;
-}
-function valida(r) { return r._rechazo ? false : (util(r) && completas(r)); }
-function estado(r) { return r._rechazo ? "rechazo por filtro" : (valida(r) ? "válida" : "incompleta"); }
-function csv() {
-var headers = ["T01 Codigo","T02 Ubicacion","T06 Contacto","T07 Via","T08 Duracion_s","V01 Edad","V02 Frecuencia","V03 Soportes","V04 Estilos","V05 Compra_fisica","V06 Ticket","V07 Conciertos","V08 Artistas","V09 Chilenos","V10 Concierto","V11 Album","V12 Valor_fisico","V13 Barreras","V14 Servicios","V15 Recambio","V16 Club"];
-function cel(x) {
-x = x == null ? "" : String(x);
-return /[",\n;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
-}
-var lines = [headers.map(cel).join(",")];
-fichas.forEach(function(r) {
-var row = [
-r.T01, r.T02, r.T06 || "", r.T07 || "", r.T08 || 0,
-r.V01 || "", r.V02 || "",
-Array.isArray(r.V03) ? r.V03.join(";") : (r.V03 || ""),
-Array.isArray(r.V04) ? r.V04.join(";") : (r.V04 || ""),
-r.V05 || "", r.V06 || "", r.V07 || "",
-txtResp(r,"V08"), txtResp(r,"V09"), txtResp(r,"V10"), txtResp(r,"V11"),
-txtResp(r,"V12"), txtResp(r,"V13"), txtResp(r,"V14"), r.V15 || "", txtResp(r,"V16")
-];
-lines.push(row.map(cel).join(","));
-});
-return "\uFEFF" + lines.join("\r\n");
-}
-function importarDesdeTextoCorreo(texto) {
-var lineas = texto.split(/\r?\n/).map(function(l) { return l.trim(); });
-var mapa = {};
-var clavesValidas = ["T01","T02","T06","T07","T08","dia","envio","consent","rechazo"].concat(QI);
-for (var i = 0; i < lineas.length; i++) {
-var k = lineas[i];
-if (clavesValidas.indexOf(k) !== -1) {
-var val = (i + 1 < lineas.length) ? lineas[i + 1] : "";
-if (clavesValidas.indexOf(val) !== -1) {
-mapa[k] = "";
-} else {
-mapa[k] = val;
-i++;
-}
-}
-}
-if (!mapa.T01 && !mapa.V01 && !mapa.V02) {
-return { ok: false, msg: "No se encontraron datos válidos de encuesta en el texto pegado." };
-}
-var codigo = mapa.T01 || ("IMP-" + Date.now().toString().slice(-6));
-if (fichas.some(function(x) { return x.T01 === codigo; })) {
-return { ok: false, msg: "La ficha " + esc(codigo) + " ya está guardada en tu Dashboard." };
-}
-var r = {
-_t: {},
-_inicio: Date.now(),
-_envio: mapa.envio || new Date().toISOString(),
-_dia: mapa.dia || "",
-_consent: mapa.consent === "true",
-_rechazo: mapa.rechazo === "true" || Number(mapa.V02) === FILTRO,
-T01: codigo,
-T02: mapa.T02 || "P1",
-T06: mapa.T06 || "",
-T07: mapa.T07 || "Importado de Correo",
-T08: Number(mapa.T08) || 0
-};
-QI.forEach(function(id) {
-var rawVal = mapa[id] || "";
-if (P[id].tipo === "A") {
-r._t[id] = rawVal === "[object Object]" ? "(Sin texto legible en correo antiguo)" : rawVal;
-r[id] = [];
-} else if (P[id].multi) {
-r[id] = rawVal ? rawVal.split(/[,;\s]+/).map(Number).filter(function(n) { return !isNaN(n) && n > 0; }) : [];
-} else {
-r[id] = rawVal !== "" && !isNaN(Number(rawVal)) ? Number(rawVal) : null;
-}
-});
-fichas.push(r);
-guardarSoloLocal();
-return { ok: true, msg: "¡Ficha " + esc(codigo) + " importada con éxito al Dashboard!" };
-}
-var cur = nuevo();
-function campo(k, lab, tipo, ops, ph) {
-var inner;
-if (tipo === "select") {
-inner = '' +
-ops.map(function(o) {
-var sel = cur[k] === o[0] ? " selected" : "";
-return '<option value="' + esc(o[0]) + '"' + sel + '>' + esc(o[1]) + "";
-}).join("") + "";
-} else {
-inner = '<input type="text" data-k="' + esc(k) + '" value="' + esc(cur[k] || "") + '" placeholder="' + esc(ph || "") + '">';
-}
-return '' + esc(lab) + "" + inner + "";
-}
-function qHTML(b) {
-var h = ['' + esc(b.id + ". " + b.texto) + ""];
-if (b.tipo === "C" && !b.multi) {
-b.crudos.forEach(function(op, i) {
-h.push('' + esc(op) + "");
-});
-} else if (b.tipo === "C") {
-b.crudos.forEach(function(op, i) {
-h.push('' + esc(op) + "");
-});
-} else {
-h.push('');
-}
-h.push("");
-return h.join("");
-}
-function renderForm() {
-var h = [];
-h.push('' + esc(D.encuesta.objetivo) + 'Duración estimada: ' + esc(D.encuesta.duracion) + "");
-h.push('Trazabilidad de Ubicación' +
-campo("T02", "Ubicación del sector", "select", D.puntos.map(function(p) {
-return [p.k, p.lab];
-})) +
-'' + campo("T06", "Contacto / WhatsApp (opcional)", "text", null, "+56 9...") + "" +
-"");
-[1, 2, 3].forEach(function(nb) {
-h.push('' + esc(D.bloques[nb]) + "");
-D.preguntas.filter(function(b) { return b.bloque === nb; }).forEach(function(b) {
-h.push(qHTML(b));
-});
-});
-h.push(' ' + esc(D.encuesta.consentimiento) + "");
-h.push('Enviar Respuestas' +
-'Limpiar Formulario' +
-'' + fichas.length + " fichas recibidas");
-$("#form").innerHTML = h.join("");
-$("#btnGuardar").addEventListener("click", guardarFicha);
-var btnL = $("#btnLimpiar");
-if (btnL) btnL.addEventListener("click", function() { cur = nuevo(); avisar("", ""); renderForm(); });
-}
-function guardarFicha() {
-if (!cur._consent && !cur._rechazo) {
-avisar("er", "Debes marcar la casilla de participación voluntaria antes de enviar.");
-return;
-}
-if (!cur._rechazo && !completas(cur)) {
-avisar("er", "Por favor completa todas las preguntas antes de enviar.");
-return;
-}
-var e = new Date();
-var f = e.getFullYear() + ("0" + (e.getMonth() + 1)).slice(-2) + ("0" + e.getDate()).slice(-2);
-cur._dia = f;
-cur.T01 = f + "-" + (cur.T02 || "P1") + "-" + ("00" + (fichas.length + 1)).slice(-3);
-cur.T08 = Math.max(1, Math.round((Date.now() - (cur._inicio || Date.now())) / 1000));
-cur._envio = e.toISOString();
-fichas.push(JSON.parse(JSON.stringify(cur)));
-guardar();
-if (esModoEncuestado) {
-avisar("", "");
-$("#form").innerHTML = '' +
-'¡Muchas gracias por responder!' +
-"Tu respuesta quedó registrada para el estudio de Latitud Vinilo en Barrio Yungay." +
-"";
-window.scrollTo(0, 0);
-} else {
-avisar("ok", "Ficha " + esc(cur.T01) + " guardada en el Dashboard.");
-cur = nuevo();
-renderForm();
-}
-}
-function kpi(l, v) {
-return "" + (typeof v === "number" ? fmt(v) : v) + "" + esc(l) + "";
-}
-function etiqueta(e) {
-var c = e === "válida" ? "si" : "no";
-return '' + esc(e) + "";
-}
-function bajar(nombre, txt) {
-var blob = new Blob([txt], { type: "text/csv;charset=utf-8" });
-var url = URL.createObjectURL(blob);
-var a = document.createElement("a");
-a.href = url;
-a.download = nombre;
-document.body.appendChild(a);
-a.click();
-a.remove();
-setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-}
-function renderFichas() {
-var baseUrl = window.location.href.split("?")[0].split("#")[0];
-var linkEncuesta = (baseUrl && baseUrl.indexOf("http") === 0 ? baseUrl : "encuesta.html") + "?modo=encuesta";
-var wspMsg = "Hola! Te invito a responder esta encuesta de consumo musical para Latitud Vinilo en Barrio Yungay: " + linkEncuesta;
-var wspUrl = "whatsapp.com" + encodeURIComponent(wspMsg);
-var h = ['' +
-kpi("Total Respuestas", fichas.length) +
-kpi("Muestra Útil", fichas.filter(util).length) +
-kpi("Válidas", fichas.filter(valida).length) + ""];
-h.push('' +
-'Enlace para enviar por WhatsApp (solo encuesta)' +
-'Quien abra este enlace solo verá el formulario y no podrá acceder a este Dashboard ni a otras fichas:' +
-'' +
-'' +
-'Enviar por WhatsApp' +
-'Copiar enlace' +
-"");
-h.push('' +
-'Importar respuesta desde correo Web3Forms' +
-'Copia el texto del correo que te llegó de Web3Forms (desde T01 hasta V16) y pégalo aquí para sumarlo al Dashboard:' +
-'' +
-'Cargar ficha al Dashboard' +
-"");
-h.push('' +
-'Exportar CSV' +
-'Borrar todo');
-h.push('Respuestas registradas' +
-'CódigoUbicaciónVía / ContactoEstadoAcción');
-if (!fichas.length) {
-h.push('Aún no hay respuestas registradas.');
-} else {
-fichas.forEach(function(r, i) {
-var pObj = D.puntos.find(function(p) { return p.k === r.T02; });
-var pLab = pObj ? pObj.lab : (r.T02 || "—");
-h.push("" + esc(r.T01) + "" + esc(pLab) + "" +
-esc(r.T06 || r.T07 || "Anónimo") + "" + etiqueta(estado(r)) +
-'eliminar');
-});
-}
-h.push("");
-$("#fichas").innerHTML = h.join("");
-$("#btnImportarCorreo").onclick = function() {
-var txt = $("#txtCorreoImp").value;
-if (!txt.trim()) {
-avisar("av", "Primero pega el texto del correo en el cuadro.");
-return;
-}
-var res = importarDesdeTextoCorreo(txt);
-avisar(res.ok ? "ok" : "er", res.msg);
-if (res.ok) renderFichas();
-};
-$("#btnWspAbrir").onclick = function() { window.open(wspUrl, "_blank", "noopener"); };
-$("#btnCopiarLink").onclick = function() {
-var inp = $("#linkWsp");
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(inp.value);
-} else {
-inp.select();
-document.execCommand("copy");
-}
-avisar("ok", "Enlace copiado al portapapeles.");
-};
-$("#btnCsv").onclick = function() { bajar("Encuesta_Latitud_Vinilo_Yungay.csv", csv()); };
-$("#btnBorrar").onclick = function() {
-if (confirm("¿Borrar las " + fichas.length + " respuestas?")) {
-fichas = []; guardarSoloLocal(); renderFichas();
-}
-};
-$$("[data-del]").forEach(function(b) {
-b.onclick = function() {
-fichas.splice(+b.dataset.del, 1); guardarSoloLocal(); renderFichas();
-};
-});
-}
-function renderAnalisis() {
-var u = fichas.filter(util).length;
-var h = ['' + kpi("Total Respuestas", fichas.length) + kpi("Muestra Útil", u) + ""];
-if (!fichas.length) {
-h.push('Sin respuestas todavía.');
-} else {
-h.push('Distribución por ubicación');
-D.puntos.forEach(function(p) {
-var cant = fichas.filter(function(r) { return r.T02 === p.k; }).length;
-var pct = fichas.length ? (cant / fichas.length) : 0;
-h.push('' + esc(p.lab) + '' + cant + '' + pctf(pct) + "");
-});
-h.push("");
-}
-$("#analisis").innerHTML = h.join("");
-}
-function renderPlan() {
-$("#plan").innerHTML = 'Trazabilidad del Sector' +
-D.puntos.map(function(p) { return "" + esc(p.lab) + ""; }).join("") +
-"";
-}
-document.addEventListener("change", function(ev) {
-var t = ev.target;
-if (!t) return;
-if (t.name && P[t.name]) {
-var b = P[t.name];
-if (b.multi) {
-var sel = $$('#form input[name="' + t.name + '"]:checked').map(function(x) { return +x.value; });
-if (sel.length > 4) {
-t.checked = false;
-avisar("av", "Puedes marcar máximo 4 opciones.");
-return;
-}
-cur[t.name] = sel;
-} else {
-cur[t.name] = +t.value;
-}
-$$('#form input[name="' + t.name + '"]').forEach(function(x) {
-var lbl = x.closest(".op");
-if (lbl) lbl.classList.toggle("sel", x.checked);
-});
-if (t.name === "V02") cur._rechazo = (Number(cur.V02) === FILTRO);
-}
-if (t.dataset && t.dataset.k) cur[t.dataset.k] = t.value;
-if (t.id === "consent") cur._consent = t.checked;
-});
-document.addEventListener("input", function(ev) {
-var t = ev.target;
-if (t && t.dataset && t.dataset.t) cur._t[t.dataset.t] = t.value;
-});
-$$("nav button").forEach(function(b) {
-b.addEventListener("click", function() {
-$$("nav button").forEach(function(z) { z.setAttribute("aria-selected", z === b ? "true" : "false"); });
-$$("section.tab").forEach(function(s) { s.classList.toggle("on", s.id === "tab" + b.dataset.i); });
-if (b.dataset.i === "2") renderFichas();
-if (b.dataset.i === "3") renderAnalisis();
-if (b.dataset.i === "4") renderPlan();
-});
-});
-document.addEventListener("DOMContentLoaded", function() {
-document.title = D.encuesta.titulo;
-$("#sub").textContent = D.encuesta.proyecto + " · " + D.encuesta.version;
-renderForm();
-if (esModoEncuestado) {
-$$("nav button")[0].click();
-}
-});
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) fichas = parsed;
+    }
+  } catch (e) {
+    fichas = [];
+  }
+  function guardarSoloLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(fichas)); } catch (e) {}
+  }
+  function guardar() {
+    guardarSoloLocal();
+    var ultima = fichas[fichas.length - 1];
+    if (ultima) {
+      var payload = {
+        access_key: "4534df2b-8d16-4c86-9449-fd0e174c75d0",
+        subject: "Nueva Encuesta Barrio Yungay - Latitud Vinilo",
+        T01: ultima.T01,
+        T02: ultima.T02,
+        T06: ultima.T06 || "",
+        T07: ultima.T07 || "",
+        T08: ultima.T08 || 0,
+        dia: ultima._dia || "",
+        envio: ultima._envio || "",
+        consent: ultima._consent,
+        rechazo: ultima._rechazo ? "true" : "false"
+      };
+      QI.forEach(function(id) {
+        if (P[id].tipo === "A") {
+          payload[id] = (ultima._t && ultima._t[id]) ? ultima._t[id] : "";
+        } else if (Array.isArray(ultima[id])) {
+          payload[id] = ultima[id].join(",");
+        } else {
+          payload[id] = ultima[id] != null ? ultima[id] : "";
+        }
+      });
+      fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+  }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+  function pctf(x) { return x == null || !isFinite(x) ? "—" : (x * 100).toFixed(1) + " %"; }
+  function fmt(n) { return n == null ? "—" : Number(n).toLocaleString("es-CL"); }
+  function avisar(clase, txt) {
+    var m = $("#avisos");
+    if (!m) return;
+    if (!txt) { m.innerHTML = ""; return; }
+    m.innerHTML = '<div class="msg ' + clase + '">' + txt + "</div>";
+  }
+  var P = {};
+  D.preguntas.forEach(function(b) { P[b.id] = b; });
+  var QI = D.preguntas.map(function(b) { return b.id; });
+  function nuevo() {
+    var ptoAuto = urlParams.get("plaza") || "P1";
+    var r = {
+      _t: {},
+      _inicio: Date.now(),
+      _envio: null,
+      _consent: false,
+      T02: ptoAuto,
+      T06: "",
+      T07: esModoEncuestado ? "WhatsApp / Link Directo" : "Encuestador Presencial"
+    };
+    QI.forEach(function(id) {
+      r[id] = (P[id].tipo === "C" && !P[id].multi) ? null : [];
+    });
+    return r;
+  }
+  function txtResp(r, id) { return (r && r._t && r._t[id]) ? r._t[id] : ""; }
+  function util(r) { var x = r.V02; return x != null && x !== "" && Number(x) !== FILTRO; }
+  function completas(r) {
+    for (var i = 0; i < QI.length; i++) {
+      var id = QI[i], b = P[id], x = r[id];
+      if (b.tipo === "A") {
+        if (!txtResp(r, id).trim()) return false;
+      } else if (b.multi) {
+        if (!x || !x.length) return false;
+      } else {
+        if (x === null || x === "" || typeof x === "object") return false;
+      }
+    }
+    return true;
+  }
+  function valida(r) { return r._rechazo ? false : (util(r) && completas(r)); }
+  function estado(r) { return r._rechazo ? "rechazo por filtro" : (valida(r) ? "válida" : "incompleta"); }
+  function csv() {
+    var headers = ["T01 Codigo","T02 Ubicacion","T06 Contacto","T07 Via","T08 Duracion_s","V01 Edad","V02 Frecuencia","V03 Soportes","V04 Estilos","V05 Compra_fisica","V06 Ticket","V07 Conciertos","V08 Artistas","V09 Chilenos","V10 Concierto","V11 Album","V12 Valor_fisico","V13 Barreras","V14 Servicios","V15 Recambio","V16 Club"];
+    function cel(x) {
+      x = x == null ? "" : String(x);
+      return /[",
+;]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+    }
+    var lines = [headers.map(cel).join(",")];
+    fichas.forEach(function(r) {
+      var row = [
+        r.T01, r.T02, r.T06 || "", r.T07 || "", r.T08 || 0,
+        r.V01 || "", r.V02 || "",
+        Array.isArray(r.V03) ? r.V03.join(";") : (r.V03 || ""),
+        Array.isArray(r.V04) ? r.V04.join(";") : (r.V04 || ""),
+        r.V05 || "", r.V06 || "", r.V07 || "",
+        txtResp(r,"V08"), txtResp(r,"V09"), txtResp(r,"V10"), txtResp(r,"V11"),
+        txtResp(r,"V12"), txtResp(r,"V13"), txtResp(r,"V14"), r.V15 || "", txtResp(r,"V16")
+      ];
+      lines.push(row.map(cel).join(","));
+    });
+    return "﻿" + lines.join("
+");
+  }
+  function importarDesdeTextoCorreo(texto) {
+    var lineas = texto.split(/
+?
+/).map(function(l) { return l.trim(); });
+    var mapa = {};
+    var clavesValidas = ["T01","T02","T06","T07","T08","dia","envio","consent","rechazo"].concat(QI);
+    for (var i = 0; i < lineas.length; i++) {
+      var k = lineas[i];
+      if (clavesValidas.indexOf(k) !== -1) {
+        var val = (i + 1 < lineas.length) ? lineas[i + 1] : "";
+        if (clavesValidas.indexOf(val) !== -1) {
+          mapa[k] = "";
+        } else {
+          mapa[k] = val;
+          i++;
+        }
+      }
+    }
+    if (!mapa.T01 && !mapa.V01 && !mapa.V02) {
+      return { ok: false, msg: "No se encontraron datos válidos de encuesta en el texto pegado." };
+    }
+    var codigo = mapa.T01 || ("IMP-" + Date.now().toString().slice(-6));
+    if (fichas.some(function(x) { return x.T01 === codigo; })) {
+      return { ok: false, msg: "La ficha <b>" + esc(codigo) + "</b> ya está guardada en tu Dashboard." };
+    }
+    var r = {
+      _t: {},
+      _inicio: Date.now(),
+      _envio: mapa.envio || new Date().toISOString(),
+      _dia: mapa.dia || "",
+      _consent: mapa.consent === "true",
+      _rechazo: mapa.rechazo === "true" || Number(mapa.V02) === FILTRO,
+      T01: codigo,
+      T02: mapa.T02 || "P1",
+      T06: mapa.T06 || "",
+      T07: mapa.T07 || "Importado de Correo",
+      T08: Number(mapa.T08) || 0
+    };
+    QI.forEach(function(id) {
+      var rawVal = mapa[id] || "";
+      if (P[id].tipo === "A") {
+        r._t[id] = rawVal === "[object Object]" ? "(Sin texto legible en correo antiguo)" : rawVal;
+        r[id] = [];
+      } else if (P[id].multi) {
+        r[id] = rawVal ? rawVal.split(/[,;\s]+/).map(Number).filter(function(n) { return !isNaN(n) && n > 0; }) : [];
+      } else {
+        r[id] = rawVal !== "" && !isNaN(Number(rawVal)) ? Number(rawVal) : null;
+      }
+    });
+    fichas.push(r);
+    guardarSoloLocal();
+    return { ok: true, msg: "¡Ficha <b>" + esc(codigo) + "</b> importada con éxito al Dashboard!" };
+  }
+  var cur = nuevo();
+  function campo(k, lab, tipo, ops, ph) {
+    var inner;
+    if (tipo === "select") {
+      inner = '<select data-k="' + esc(k) + '">' +
+        ops.map(function(o) {
+          var sel = cur[k] === o[0] ? " selected" : "";
+          return '<option value="' + esc(o[0]) + '"' + sel + '>' + esc(o[1]) + "</option>";
+        }).join("") + "</select>";
+    } else {
+      inner = '<input type="text" data-k="' + esc(k) + '" value="' + esc(cur[k] || "") + '" placeholder="' + esc(ph || "") + '">';
+    }
+    return '<div><label class="f">' + esc(lab) + "</label>" + inner + "</div>";
+  }
+  function qHTML(b) {
+    var h = ['<div class="q" data-q="' + esc(b.id) + '"><h3>' + esc(b.id + ". " + b.texto) + "</h3>"];
+    if (b.tipo === "C" && !b.multi) {
+      b.crudos.forEach(function(op, i) {
+        h.push('<label class="op"><input type="radio" name="' + esc(b.id) + '" value="' + (i + 1) + '">' + esc(op) + "</label>");
+      });
+    } else if (b.tipo === "C") {
+      b.crudos.forEach(function(op, i) {
+        h.push('<label class="op"><input type="checkbox" name="' + esc(b.id) + '" value="' + (i + 1) + '">' + esc(op) + "</label>");
+      });
+    } else {
+      h.push('<textarea data-t="' + esc(b.id) + '" placeholder="Escribe tu respuesta aquí..."></textarea>');
+    }
+    h.push("</div>");
+    return h.join("");
+  }
+  function renderForm() {
+    var h = [];
+    h.push('<div class="card tight"><b>' + esc(D.encuesta.objetivo) + '</b><p style="margin:8px 0 0;color:var(--gris);font-size:13.5px">Duración estimada: ' + esc(D.encuesta.duracion) + "</p></div>");
+    h.push('<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Trazabilidad de Ubicación</h2><div class="grid g2">' +
+      campo("T02", "Ubicación del sector", "select", D.puntos.map(function(p) {
+        return [p.k, p.lab];
+      })) +
+      '<div class="solo-admin">' + campo("T06", "Contacto / WhatsApp (opcional)", "text", null, "+56 9...") + "</div>" +
+      "</div></div>");
+    [1, 2, 3].forEach(function(nb) {
+      h.push('<div class="bloque">' + esc(D.bloques[nb]) + "</div>");
+      D.preguntas.filter(function(b) { return b.bloque === nb; }).forEach(function(b) {
+        h.push(qHTML(b));
+      });
+    });
+    h.push('<div class="card tight"><label class="op" style="border-color:#c9b98f"><input type="checkbox" id="consent"> ' + esc(D.encuesta.consentimiento) + "</label></div>");
+    h.push('<div class="bar"><button type="button" class="b" id="btnGuardar">Enviar Respuestas</button>' +
+      '<button type="button" class="b sec solo-admin" id="btnLimpiar">Limpiar Formulario</button>' +
+      '<span style="color:var(--gris);font-size:13.5px" class="solo-admin" id="cont">' + fichas.length + " fichas recibidas</span></div>");
+    $("#form").innerHTML = h.join("");
+    $("#btnGuardar").addEventListener("click", guardarFicha);
+    var btnL = $("#btnLimpiar");
+    if (btnL) btnL.addEventListener("click", function() { cur = nuevo(); avisar("", ""); renderForm(); });
+  }
+  function guardarFicha() {
+    if (!cur._consent && !cur._rechazo) {
+      avisar("er", "Debes marcar la casilla de participación voluntaria antes de enviar.");
+      return;
+    }
+    if (!cur._rechazo && !completas(cur)) {
+      avisar("er", "Por favor completa todas las preguntas antes de enviar.");
+      return;
+    }
+    var e = new Date();
+    var f = e.getFullYear() + ("0" + (e.getMonth() + 1)).slice(-2) + ("0" + e.getDate()).slice(-2);
+    cur._dia = f;
+    cur.T01 = f + "-" + (cur.T02 || "P1") + "-" + ("00" + (fichas.length + 1)).slice(-3);
+    cur.T08 = Math.max(1, Math.round((Date.now() - (cur._inicio || Date.now())) / 1000));
+    cur._envio = e.toISOString();
+    fichas.push(JSON.parse(JSON.stringify(cur)));
+    guardar();
+    if (esModoEncuestado) {
+      avisar("", "");
+      $("#form").innerHTML = '<div class="card tight" style="text-align:center;padding:40px 20px;">' +
+        '<h2 style="color:var(--verde);margin-bottom:10px;">¡Muchas gracias por responder!</h2>' +
+        "<p>Tu respuesta quedó registrada para el estudio de Latitud Vinilo en Barrio Yungay.</p>" +
+        "</div>";
+      window.scrollTo(0, 0);
+    } else {
+      avisar("ok", "Ficha <b>" + esc(cur.T01) + "</b> guardada en el Dashboard.");
+      cur = nuevo();
+      renderForm();
+    }
+  }
+  function kpi(l, v) {
+    return "<div><b>" + (typeof v === "number" ? fmt(v) : v) + "</b><span>" + esc(l) + "</span></div>";
+  }
+  function etiqueta(e) {
+    var c = e === "válida" ? "si" : "no";
+    return '<span class="tag ' + c + '">' + esc(e) + "</span>";
+  }
+  function bajar(nombre, txt) {
+    var blob = new Blob([txt], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = nombre;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+  function renderFichas() {
+    var baseUrl = window.location.href.split("?")[0].split("#")[0];
+    var linkEncuesta = (baseUrl && baseUrl.indexOf("http") === 0 ? baseUrl : "index.html") + "?modo=encuesta";
+    var wspMsg = "Hola! Te invito a responder esta encuesta de consumo musical para Latitud Vinilo en Barrio Yungay: " + linkEncuesta;
+    var wspUrl = "https://api.whatsapp.com/send?text=" + encodeURIComponent(wspMsg);
+    var h = ['<div class="card tight kpi">' +
+      kpi("Total Respuestas", fichas.length) +
+      kpi("Muestra Útil", fichas.filter(util).length) +
+      kpi("Válidas", fichas.filter(valida).length) + "</div>"];
+    h.push('<div class="card" style="background:#eef4f9;border-color:var(--azul)">' +
+      '<h3 style="margin:0 0 6px;">Enlace para enviar por WhatsApp (solo encuesta)</h3>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;">Quien abra este enlace solo verá el formulario y no podrá acceder a este Dashboard ni a otras fichas:</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+      '<input type="text" readonly id="linkWsp" value="' + esc(linkEncuesta) + '" style="font-weight:600;color:var(--azul);flex:1;min-width:240px;">' +
+      '<button type="button" class="b wsp" id="btnWspAbrir">Enviar por WhatsApp</button>' +
+      '<button type="button" class="b sec" id="btnCopiarLink">Copiar enlace</button>' +
+      "</div></div>");
+    h.push('<div class="card" style="background:#fffdf8;border-color:#d8c398">' +
+      '<h3 style="margin:0 0 6px;">Importar respuesta desde correo Web3Forms</h3>' +
+      '<p style="margin:0 0 8px;font-size:13.5px;">Copia el texto del correo que te llegó de Web3Forms (desde <b>T01</b> hasta <b>V16</b>) y pégalo aquí para sumarlo al Dashboard:</p>' +
+      '<textarea id="txtCorreoImp" placeholder="Pega aquí el contenido del correo de Web3Forms..." style="min-height:90px;margin-bottom:8px;font-family:monospace;font-size:13px;"></textarea>' +
+      '<button type="button" class="b" id="btnImportarCorreo">Cargar ficha al Dashboard</button>' +
+      "</div>");
+    h.push('<div class="bar" style="position:static;box-shadow:none">' +
+      '<button type="button" class="b" id="btnCsv">Exportar CSV</button>' +
+      '<button type="button" class="b sec" id="btnBorrar" style="color:var(--rojo);border-color:var(--rojo)">Borrar todo</button></div>');
+    h.push('<div class="card"><h2 style="margin:0 0 8px;font-size:18px">Respuestas registradas</h2>' +
+      '<div class="tabla-scroll"><table><thead><tr><th>Código</th><th>Ubicación</th><th>Vía / Contacto</th><th>Estado</th><th>Acción</th></tr></thead><tbody>');
+    if (!fichas.length) {
+      h.push('<tr><td colspan="5" style="color:var(--gris)">Aún no hay respuestas registradas.</td></tr>');
+    } else {
+      fichas.forEach(function(r, i) {
+        var pObj = D.puntos.find(function(p) { return p.k === r.T02; });
+        var pLab = pObj ? pObj.lab : (r.T02 || "—");
+        h.push("<tr><td><code class='v'>" + esc(r.T01) + "</code></td><td><b>" + esc(pLab) + "</b></td><td>" +
+          esc(r.T06 || r.T07 || "Anónimo") + "</td><td>" + etiqueta(estado(r)) +
+          '</td><td><button type="button" class="chip" data-del="' + i + '">eliminar</button></td></tr>');
+      });
+    }
+    h.push("</tbody></table></div></div>");
+    $("#fichas").innerHTML = h.join("");
+    $("#btnImportarCorreo").onclick = function() {
+      var txt = $("#txtCorreoImp").value;
+      if (!txt.trim()) {
+        avisar("av", "Primero pega el texto del correo en el cuadro.");
+        return;
+      }
+      var res = importarDesdeTextoCorreo(txt);
+      avisar(res.ok ? "ok" : "er", res.msg);
+      if (res.ok) renderFichas();
+    };
+    $("#btnWspAbrir").onclick = function() { window.open(wspUrl, "_blank", "noopener"); };
+    $("#btnCopiarLink").onclick = function() {
+      var inp = $("#linkWsp");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(inp.value);
+      } else {
+        inp.select();
+        document.execCommand("copy");
+      }
+      avisar("ok", "Enlace copiado al portapapeles.");
+    };
+    $("#btnCsv").onclick = function() { bajar("Encuesta_Latitud_Vinilo_Yungay.csv", csv()); };
+    $("#btnBorrar").onclick = function() {
+      if (confirm("¿Borrar las " + fichas.length + " respuestas?")) {
+        fichas = []; guardarSoloLocal(); renderFichas();
+      }
+    };
+    $$("[data-del]").forEach(function(b) {
+      b.onclick = function() {
+        fichas.splice(+b.dataset.del, 1); guardarSoloLocal(); renderFichas();
+      };
+    });
+  }
+  function renderAnalisis() {
+    var u = fichas.filter(util).length;
+    var h = ['<div class="card tight kpi">' + kpi("Total Respuestas", fichas.length) + kpi("Muestra Útil", u) + "</div>"];
+    if (!fichas.length) {
+      h.push('<div class="card"><p style="color:var(--gris)">Sin respuestas todavía.</p></div>');
+    } else {
+      h.push('<div class="card"><h3>Distribución por ubicación</h3>');
+      D.puntos.forEach(function(p) {
+        var cant = fichas.filter(function(r) { return r.T02 === p.k; }).length;
+        var pct = fichas.length ? (cant / fichas.length) : 0;
+        h.push('<div class="fila-bar"><span>' + esc(p.lab) + '</span><span class="n">' + cant + '</span><span class="n">' + pctf(pct) + "</span></div>");
+      });
+      h.push("</div>");
+    }
+    $("#analisis").innerHTML = h.join("");
+  }
+  function renderPlan() {
+    $("#plan").innerHTML = '<div class="card"><h2>Trazabilidad del Sector</h2><ul>' +
+      D.puntos.map(function(p) { return "<li><b>" + esc(p.lab) + "</b></li>"; }).join("") +
+      "</ul></div>";
+  }
+  document.addEventListener("change", function(ev) {
+    var t = ev.target;
+    if (!t) return;
+    if (t.name && P[t.name]) {
+      var b = P[t.name];
+      if (b.multi) {
+        var sel = $$('#form input[name="' + t.name + '"]:checked').map(function(x) { return +x.value; });
+        if (sel.length > 4) {
+          t.checked = false;
+          avisar("av", "Puedes marcar máximo 4 opciones.");
+          return;
+        }
+        cur[t.name] = sel;
+      } else {
+        cur[t.name] = +t.value;
+      }
+      $$('#form input[name="' + t.name + '"]').forEach(function(x) {
+        var lbl = x.closest(".op");
+        if (lbl) lbl.classList.toggle("sel", x.checked);
+      });
+      if (t.name === "V02") cur._rechazo = (Number(cur.V02) === FILTRO);
+    }
+    if (t.dataset && t.dataset.k) cur[t.dataset.k] = t.value;
+    if (t.id === "consent") cur._consent = t.checked;
+  });
+  document.addEventListener("input", function(ev) {
+    var t = ev.target;
+    if (t && t.dataset && t.dataset.t) cur._t[t.dataset.t] = t.value;
+  });
+  $$("nav button").forEach(function(b) {
+    b.addEventListener("click", function() {
+      $$("nav button").forEach(function(z) { z.setAttribute("aria-selected", z === b ? "true" : "false"); });
+      $$("section.tab").forEach(function(s) { s.classList.toggle("on", s.id === "tab" + b.dataset.i); });
+      if (b.dataset.i === "2") renderFichas();
+      if (b.dataset.i === "3") renderAnalisis();
+      if (b.dataset.i === "4") renderPlan();
+    });
+  });
+  document.addEventListener("DOMContentLoaded", function() {
+    document.title = D.encuesta.titulo;
+    $("#sub").textContent = D.encuesta.proyecto + " · " + D.encuesta.version;
+    renderForm();
+    if (esModoEncuestado && $$("nav button")[0]) {
+      $$("nav button")[0].click();
+    }
+  });
 })();
+</script>
+</body>
+</html>
