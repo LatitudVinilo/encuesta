@@ -153,6 +153,18 @@ body.modo-encuestado nav, body.modo-encuestado .solo-admin{display:none!importan
 
   function guardar() {
     try { localStorage.setItem(KEY, JSON.stringify(fichas)); } catch (e) {}
+      var ultima = fichas[fichas.length - 1];
+  if (ultima) {
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(Object.assign({
+        access_key: "4534df2b-8d16-4c86-9449-fd0e174c75d0",
+        subject: "Nueva Encuesta Barrio Yungay - Latitud Vinilo"
+      }, ultima))
+    });
+  }
+
   }
 
   function $(s, r) { return (r || document).querySelector(s); }
